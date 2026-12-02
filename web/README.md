@@ -1,5 +1,60 @@
-# Vue 3 + Vite
+# 识题 学习工作台
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+《Web 开发实践》第 70 题：在线题库练习系统（前端模拟）。以 Web 前端基础为内置题库，支持从个人学习资料建立题库，再按固定顺序练习或测试。没有随机抽题、账户、服务器接口或云同步。
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## 运行和发布
+
+使用 Node.js 22.13 或更新版本及现代浏览器。在 `web` 目录运行：
+
+```sh
+npm ci
+npm run dev
+```
+
+打开 Vite 输出的地址，默认 `http://localhost:5173`。执行 `npm run build` 生成 `dist/`，再用 `npm run preview` 本地检查。线上发布只需部署整个 `dist/`，保留 `assets/` 和 `vendor/`；Hash 路由不需要服务器回退配置。项目须通过 HTTP 或 HTTPS 访问，不能双击 `index.html` 运行。
+
+## 学习和导入流程
+
+- **题库**：内置 HTML、CSS、JavaScript、Vue 3 各 6 题。综合测试固定 12 题。自建题库可编辑题型、解析和顺序，也可导出 JSON。
+- **答题**：支持单选、多选、判断；专题练习可逐题检查，测试在交卷后显示答案。多选须完全匹配，未答不计分。交卷后生成成绩和解析，答错的题进入错题本，重练答对后移除。
+- **资料转题**：在「学习资料」添加文件，预览或提取文字，点「转为题目」，核对后保存。普通笔记可选中一段文字并点「用作题干」，再填写选项和正确答案。应用不猜测答案，也不自动生成新题。
+
+| 资料 | 预览 | 转题入口 |
+| --- | --- | --- |
+| TXT、Markdown、JSON、CSV、TSV 等 | 纯文本 | 解析编号试题或题库 JSON；普通表格可复制整理 |
+| Word `.docx` | 正文、常见表格和内嵌图片 | 提取正文文字；复杂版式需人工核对 |
+| PDF | 逐页预览 | 提取文字层；扫描版可 OCR 当前页 |
+| PNG、JPG、WebP、GIF、BMP、AVIF | 图片 | 本地识别印刷体简体中文和英文 |
+| 常见音频、视频 | 浏览器支持的编码可直接播放 | 不转录音视频 |
+| 其他（如旧 `.doc`、`.pptx`、`.xlsx`、压缩包） | 下载原件 | 先用相应软件另存为可处理的格式 |
+
+导入页提供可下载的三题模板。文本示例：
+
+```text
+1. HTML 中表示主要内容的元素是？
+A. <main>
+B. <footer>
+答案：A
+解析：main 元素表示当前页面的主要内容。
+```
+
+多选写 `答案：A,C`；判断题不写选项，写 `答案：正确` 或 `答案：错误`。选项按 `A`、`B` 等顺序单独分行。没有答案、选项缺号的题会提示，不会加入题库。可在「原文」区域修正低清图片或复杂排版产生的识别错误，再重新解析。
+
+## 数据与架构
+
+- `src/views/` 与 `src/components/`：工作台、题库、资料、答题、错题和历史页面，使用 Vue Router 切换。
+- `src/domain/`：题目解析、判分、PDF 和 Word 处理及 OCR。文件解析库和识别模型按需加载，由当前站点提供静态资源，用户文件不离开浏览器。
+- `src/stores/`：IndexedDB 保存原文件和提取文字；`localStorage` 保存自建题库、当前练习、历史和错题。数据区分浏览器、设备和站点地址。清除站点数据前，请下载原件和导出题库。一次保留一场未交卷的练习，开始另一场前会确认。
+- 单文件最大 40 MB，单题库最多 100 题。一次提取文字最多 18 万字符，PDF 文字层最多处理 40 页，原文件不会被裁剪。题目和答案对客户端可见，系统只适合练习和课程演示，不适合正式考试。
+
+## 测试与答辩演示
+
+```sh
+npm test
+npx playwright install chromium
+npm run test:e2e
+```
+
+也可用已安装的 Chrome 或 Edge。在 PowerShell 中先执行 `$env:PLAYWRIGHT_CHANNEL = 'chrome'`（Edge 用 `'msedge'`），再运行 `npm run test:e2e`。浏览器测试针对构建产物，覆盖桌面和移动视口、刷新续答、判分、错题、文件保存、Word/PDF 预览、图片及扫描件识别，以及题库导入、编辑和导出。
+
+答辩可演示：下载题目模板，添加到资料库，预览并转题，保存后开始测试，刷新恢复，交卷后重练错题。报告可用按需加载、浏览器存储限额、OCR 误识别、浏览器测试和题目素材合规性作为分析案例。
