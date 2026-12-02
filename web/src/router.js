@@ -1,4 +1,4 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
   { path: '/', name: 'home', meta: { title: '学习工作台' }, component: () => import('./views/HomeView.vue') },
@@ -16,7 +16,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHashHistory(), routes,
+  history: createWebHistory(import.meta.env.BASE_URL), routes,
   scrollBehavior(to, from, savedPosition) {
     if (to.path === from.path) return
     document.querySelector('.workspace')?.scrollTo(0, 0)

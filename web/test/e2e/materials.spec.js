@@ -39,7 +39,7 @@ async function downloadText(page, button) {
 test('preserves text and unknown originals, imports questions and reorders the custom bank', async ({ page }, testInfo) => {
   const file = { name: '前端题库.txt', mimeType: 'text/plain', buffer: Buffer.from(`${importExample}\n\n4. 缺答案\nA. 甲\nB. 乙`) }
   const unknown = { name: '原件.bin', mimeType: 'application/octet-stream', buffer: Buffer.from([0, 14, 7, 255]) }
-  await page.goto('/#/materials')
+  await page.goto('/materials')
   await upload(page, [file, unknown])
   await expect(page.getByText('已保存 2 个文件。')).toBeVisible()
   await expect(page.locator('.plain-preview')).toContainText('HTML 中表示主要内容的元素是？')
@@ -69,7 +69,7 @@ test('preserves text and unknown originals, imports questions and reorders the c
 })
 
 test('plain notes can be edited into a question without invented answers', async ({ page }) => {
-  await page.goto('/#/import')
+  await page.goto('/import')
   await page.getByRole('textbox', { name: '题目文本' }).fill('浏览器使用 CSS 控制页面样式。')
   await page.getByRole('button', { name: '解析题目' }).click()
   await expect(page.getByText('没有可导入的题目')).toBeVisible()
@@ -85,7 +85,7 @@ test('plain notes can be edited into a question without invented answers', async
 
 test('Word preview renders document paragraphs, then exports raw text to the editor', async ({ page }, testInfo) => {
   const handbook = fileURLToPath(new URL('../../../docs/Web开发实践师生指导手册.docx', import.meta.url))
-  await page.goto('/#/materials')
+  await page.goto('/materials')
   await upload(page, handbook)
   await expect(page.locator('.document-preview')).toContainText('课程设计实践活动师生指导手册')
   await expect(page.locator('.document-preview table').first()).toBeVisible()
@@ -101,7 +101,7 @@ test('PDF preview renders visible pixels, supports pagination and extracts order
   await writer.setContent('<style>p { margin: 8px 0; } section + section { break-before: page; }</style><section><p>1. Which is a markup language?</p><p>A. HTML</p><p>B. CSS</p><p>Answer: A</p></section><section><p>2. CSS controls styling.</p><p>Answer: true</p></section>')
   const buffer = await writer.pdf({ format: 'A4' })
   await writer.close()
-  await page.goto('/#/materials')
+  await page.goto('/materials')
   await upload(page, { name: '试题.pdf', mimeType: 'application/pdf', buffer })
   const canvas = page.getByRole('img', { name: 'PDF 第 1 页预览' })
   await expect(canvas).toBeVisible()
@@ -122,7 +122,7 @@ test('PDF preview renders visible pixels, supports pagination and extracts order
 
 test('runs image OCR on-device and converts recognized text after refresh', async ({ page }, testInfo) => {
   test.setTimeout(120000)
-  await page.goto('/#/materials')
+  await page.goto('/materials')
   const external = []
   page.on('request', (request) => { if (/^https?:/.test(request.url()) && !request.url().startsWith(new URL(page.url()).origin)) external.push(request.url()) })
   const image = await questionImage(page, ['1. Which language describes the structure of a web page?', 'A. HTML', 'B. Python', 'Answer: A', '解析：HTML 描述网页结构。'])
@@ -140,7 +140,7 @@ test('runs image OCR on-device and converts recognized text after refresh', asyn
 
 test('an image-only PDF can use OCR when it has no text layer', async ({ page, context }) => {
   test.setTimeout(120000)
-  await page.goto('/#/materials')
+  await page.goto('/materials')
   const image = await questionImage(page, ['1. Which is a markup language?', 'A. JavaScript', 'B. HTML', 'Answer: B'])
   const writer = await context.newPage()
   await writer.setContent(`<style>@page { margin: 20mm; } body { margin: 0; } img { display: block; width: 100%; }</style><img src="${image}">`)

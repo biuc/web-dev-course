@@ -10,7 +10,7 @@ const ocrAssets = [
 ].map((path) => ({ src: `node_modules/${path}`, dest: 'vendor/ocr', rename: { stripBase: true } }))
 
 export default defineConfig({
-  base: './',
+  base: '/',
   build: { license: { fileName: 'LICENSES.md' } },
   plugins: [vue(), viteStaticCopy({ targets: [
     ...ocrAssets,

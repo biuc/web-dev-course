@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-打开 Vite 输出的地址，默认 `http://localhost:5173`。执行 `npm run build` 生成 `dist/`，再用 `npm run preview` 本地检查。线上发布只需部署整个 `dist/`，保留 `assets/` 和 `vendor/`；Hash 路由不需要服务器回退配置。项目须通过 HTTP 或 HTTPS 访问，不能双击 `index.html` 运行。
+打开 Vite 输出的地址，默认 `http://localhost:5173`。执行 `npm run build` 生成 `dist/`，再用 `npm run preview` 本地检查。线上将 `dist/` 的内容部署到站点根目录，保留 `assets/` 和 `vendor/`。项目使用 History 路由，直接打开或刷新 `/banks/html` 等页面时，需要服务器回退到 `index.html`；宝塔站点可参考 [Nginx 配置片段](../docs/nginx-spa.conf)。项目须通过 HTTP 或 HTTPS 访问，不能双击 `index.html` 运行。
 
 ## 学习和导入流程
 

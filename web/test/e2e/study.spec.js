@@ -50,7 +50,11 @@ test('fixed test order, refresh, score, mistakes, review and history', async ({ 
 })
 
 test('topic practice checks multiple choice and resumes after navigation', async ({ page }) => {
-  await page.goto('/#/banks/html')
+  await page.goto('/banks/html')
+  await expect(page.getByRole('heading', { name: 'HTML 基础', exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page).toHaveURL('/banks/html')
+  await expect(page.getByRole('heading', { name: 'HTML 基础', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '开始练习' }).click()
   await page.getByRole('button', { name: '第 4 题，未答', exact: true }).click()
   await page.getByRole('checkbox', { name: '使用 nav 标注主要导航' }).check()
@@ -82,6 +86,7 @@ test('dashboard and answer card fit the device viewport', async ({ page }, testI
   expect(await noOverflow()).toBe(true)
   await page.screenshot({ path: testInfo.outputPath('dashboard.png'), fullPage: true, animations: 'disabled' })
   await page.getByRole('link', { name: '全部题库' }).click()
+  await expect(page).toHaveURL('/banks')
   await expect(page.getByRole('heading', { name: '练习题库' })).toBeVisible()
   await expect(nav(page, '练习题库')).toHaveClass(/is-active/)
   await page.getByRole('searchbox', { name: '搜索题库' }).fill('HTML')
